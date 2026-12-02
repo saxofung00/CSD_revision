@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖文德書院 | HKDSE 公民與社會發展科 互動溫習平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#0F1E36',
+              900: '#1B365D',
+              800: '#244678',
+              700: '#2E5996',
+              100: '#E8EEF5',
+              50: '#F4F7FA',
+            },
+            amber: {
+              600: '#D97706',
+              500: '#F59E0B',
+              100: '#FEF3C7',
+              50: '#FFFBEB',
+            },
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #F4F7FA;
+      color: #1E293B;
+    }
+    /* 3D 抽認卡翻轉特效 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E8EEF5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-100 selection:text-navy-900">
+
+  <!-- 頂部校本品牌標題欄 -->
+  <header class="bg-navy-900 text-white shadow-lg border-b-4 border-amber-600 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <!-- 校徽風格盾牌 SVG -->
+        <div class="w-11 h-11 rounded-xl bg-white/10 border border-amber-500/60 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-7 h-7 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L4 7v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V7l-8-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-amber-600 text-white">HKDSE 總複習</span>
+            <h1 class="text-lg sm:text-xl font-black tracking-wide text-white">聖文德書院 | HKDSE 公民與社會發展科 互動溫習平台</h1>
+          </div>
+          <p class="text-xs sm:text-sm text-navy-100 mt-0.5">主題一至主題三・全十課專有詞彙與核心概念總複習</p>
+        </div>
+      </div>
+
+      <!-- 學習進度概覽徽章 -->
+      <div class="flex items-center gap-3 self-start md:self-center bg-navy-950/70 px-3.5 py-2 rounded-xl border border-white/10 text-xs">
+        <div>
+          <span class="text-slate-300">詞彙掌握度：</span>
+          <span id="header-mastered-count" class="font-bold text-amber-500 text-sm">0 / 0</span>
+        </div>
+        <div class="w-20 h-2 bg-white/15 rounded-full overflow-hidden">
+          <div id="header-mastered-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 四大核心學習模式導航分頁 -->
+    <nav class="bg-navy-950/90 border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 flex overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-amber-500 text-amber-500 whitespace-nowrap transition-colors">
+          <span>🗂️</span> 互動抽認卡 (Flashcards)
+        </button>
+        <button onclick="switchTab('traps')" id="tab-traps" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition-colors">
+          <span>⚠️</span> 考試陷阱辨析 (Exam Traps)
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition-colors">
+          <span>⏱️</span> 限時互動小測驗 (Quiz)
+        </button>
+        <button onclick="switchTab('glossary')" id="tab-glossary" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition-colors">
+          <span>🔍</span> 隨身詞彙速查庫 (Glossary)
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== 模式 1：互動抽認卡 ==================== -->
+    <section id="view-flashcards" class="space-y-5">
+      <!-- 篩選控制列 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-navy-900 uppercase tracking-wider mr-1">主題篩選：</span>
+            <button onclick="setFlashcardTheme('all')" data-theme="all" class="fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white transition">全部十課</button>
+            <button onclick="setFlashcardTheme('T1')" data-theme="T1" class="fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">主題一（中四：1-3課）</button>
+            <button onclick="setFlashcardTheme('T2')" data-theme="T2" class="fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">主題二（中五：1-3課）</button>
+            <button onclick="setFlashcardTheme('T3')" data-theme="T3" class="fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">主題三（中六：1-4課）</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="fc-lesson-select" class="text-xs font-bold text-slate-600 whitespace-nowrap">指定課題：</label>
+            <select id="fc-lesson-select" onchange="setFlashcardLesson(this.value)" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="all">全部課題</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-700 font-medium">
+              <input type="checkbox" id="fc-only-review" onchange="applyFlashcardFilter()" class="rounded text-amber-600 focus:ring-amber-500" />
+              只顯示「需重溫 / 未掌握」詞彙
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="fc-progress-text" class="font-bold text-navy-900">第 1 / 10 張</span>
+            <button onclick="resetMasteredProgress()" class="text-slate-400 hover:text-red-600 underline transition">重設掌握紀錄</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D 抽認卡主體 -->
+      <div id="fc-card-wrapper" class="max-w-3xl mx-auto">
+        <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none group">
+          <div id="fc-card-inner" class="relative w-full min-h-[320px] sm:min-h-[350px] transform-style-3d">
+            <!-- 卡片正面 -->
+            <div class="backface-hidden absolute inset-0 bg-white rounded-2xl shadow-md border-2 border-navy-900/15 group-hover:border-amber-500/70 p-6 sm:p-10 flex flex-col justify-between transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span id="fc-front-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-navy-100 text-navy-900">主題一 ・ 課題 1</span>
+                <span id="fc-status-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">尚未標記</span>
+              </div>
+
+              <div class="my-auto text-center py-6">
+                <p class="text-xs uppercase tracking-widest text-amber-600 font-bold mb-2">核心專有詞彙</p>
+                <h2 id="fc-front-term" class="text-2xl sm:text-4xl font-black text-navy-900 leading-snug">載入中...</h2>
+              </div>
+
+              <div class="flex items-center justify-center gap-2 text-xs text-slate-400 font-medium">
+                <span>點擊卡片或按「空白鍵」翻轉查看考試重點</span>
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 卡片背面 -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-navy-900 text-white rounded-2xl shadow-lg border-2 border-amber-500 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+              <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
+                <span id="fc-back-term" class="text-base sm:text-lg font-extrabold text-amber-400">專有詞彙</span>
+                <span id="fc-back-badge" class="text-xs px-2.5 py-0.5 rounded bg-white/10 text-slate-200">課題標籤</span>
+              </div>
+
+              <div class="my-auto py-4">
+                <p class="text-xs font-bold uppercase tracking-wider text-amber-400/90 mb-2">核心涵義與考試重點</p>
+                <div id="fc-back-def" class="text-sm sm:text-base leading-relaxed text-slate-100 space-y-2"></div>
+              </div>
+
+              <div class="text-center text-xs text-slate-300 pt-2 border-t border-white/10">
+                點擊卡片翻回正面
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 抽認卡底部操作按鈕列 -->
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <button onclick="prevFlashcard()" class="px-4 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm transition flex items-center justify-center gap-1">
+            ← 上一張
+          </button>
+          <button onclick="markFlashcardStatus('review')" class="px-4 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-sm shadow-sm transition flex items-center justify-center gap-1">
+            ↻ 需重溫
+          </button>
+          <button onclick="markFlashcardStatus('mastered')" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1">
+            ✓ 已掌握
+          </button>
+          <button onclick="shuffleFlashcards()" class="px-4 py-3 rounded-xl bg-navy-100 hover:bg-navy-200 text-navy-900 font-bold text-sm shadow-sm transition flex items-center justify-center gap-1">
+            🔀 隨機洗牌
+          </button>
+          <button onclick="nextFlashcard()" class="col-span-2 sm:col-span-1 px-4 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1">
+            下一張 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 空狀態提示 -->
+      <div id="fc-empty-state" class="hidden max-w-xl mx-auto bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-sm">
+        <p class="text-lg font-bold text-navy-900 mb-2">🎉 太棒了！目前篩選範圍內沒有待重溫的詞彙</p>
+        <p class="text-sm text-slate-600 mb-4">你可以取消勾選「只顯示需重溫詞彙」，或切換至其他課題繼續複習。</p>
+        <button onclick="document.getElementById('fc-only-review').checked = false; applyFlashcardFilter();" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-sm font-bold">顯示全部詞彙</button>
+      </div>
+    </section>
+
+    <!-- ==================== 模式 2：考試陷阱辨析 ==================== -->
+    <section id="view-traps" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-black text-navy-900">⚠️ 常見考試陷阱與規範用語對照</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">針對公開試及校內測驗高頻失分位，對比錯誤寫法與標準憲制／政策用語。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="trap-lesson-select" onchange="renderTraps()" class="text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-800">
+            <option value="all">全部十課陷阱</option>
+          </select>
+          <button id="trap-challenge-btn" onclick="toggleTrapChallenge()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-amber-600 text-amber-700 bg-amber-50 hover:bg-amber-100 transition">
+            🙈 開啟自我挑戰（遮蓋正確用語）
+          </button>
+        </div>
+      </div>
+
+      <div id="traps-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== 模式 3：限時互動小測驗 ==================== -->
+    <section id="view-quiz" class="hidden space-y-5">
+      <!-- 測驗設定面板 -->
+      <div id="quiz-setup-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-3xl mx-auto">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+          <span class="text-xs font-bold px-2.5 py-1 rounded bg-amber-100 text-amber-800">HKDSE 實戰自測</span>
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900 mt-2">限時互動概念小測驗</h2>
+          <p class="text-sm text-slate-600 mt-1">題庫涵蓋全十課概念辨正題（True/False）及情境多項選擇題（MCQ），作答後即時提供規範題解。</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="block text-xs font-bold text-navy-900 uppercase mb-1.5">1. 選擇測驗範圍</label>
+            <select id="quiz-scope" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none">
+              <option value="all">全課程綜合隨機 10 題（主題一至三）</option>
+              <option value="T1">主題一：「一國兩制」下的香港（中四）</option>
+              <option value="T2">主題二：改革開放以來的國家（中五）</option>
+              <option value="T3">主題三：互聯相依的當代世界（中六）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy-900 uppercase mb-1.5">2. 計時模式設定</label>
+            <select id="quiz-timer-mode" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none">
+              <option value="on">開啟倒數計時（限時 5 分鐘）</option>
+              <option value="off">關閉計時器（輕鬆練習模式）</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="startQuiz()" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-black text-base shadow-md transition">
+          🚀 開始 10 題互動測驗
+        </button>
+      </div>
+
+      <!-- 測驗進行中面板 -->
+      <div id="quiz-active-panel" class="hidden max-w-3xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span id="quiz-q-counter" class="text-sm font-black text-navy-900">第 1 / 10 題</span>
+            <span id="quiz-q-tag" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-navy-100 text-navy-800">主題一</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="text-xs font-bold text-emerald-700">目前得分：<span id="quiz-live-score">0</span></span>
+            <span id="quiz-timer-display" class="text-sm font-mono font-bold px-3 py-1 rounded-lg bg-amber-100 text-amber-900">05:00</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 space-y-5">
+          <div>
+            <span id="quiz-type-badge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 mb-2">概念辨正題</span>
+            <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">題目載入中...</h3>
+          </div>
+
+          <div id="quiz-options-container" class="space-y-3"></div>
+
+          <!-- 即時回饋區 -->
+          <div id="quiz-feedback-box" class="hidden rounded-xl p-4 border text-sm leading-relaxed">
+            <p id="quiz-feedback-title" class="font-black text-base mb-1"></p>
+            <p id="quiz-feedback-explanation" class="text-slate-700"></p>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow transition">
+              下一題 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 測驗結果總結面板 -->
+      <div id="quiz-result-panel" class="hidden max-w-3xl mx-auto space-y-5">
+        <div class="bg-white rounded-2xl shadow-md border-2 border-navy-900 p-6 sm:p-8 text-center">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800">測驗成績報告</span>
+          <h2 id="result-grade-title" class="text-2xl sm:text-3xl font-black text-navy-900 mt-3">達標（表現優秀！）</h2>
+          <div class="my-5 flex justify-center items-baseline gap-2">
+            <span id="result-score" class="text-5xl font-black text-amber-600">8</span>
+            <span class="text-xl font-bold text-slate-400">/ 10 題</span>
+          </div>
+          <p id="result-time-summary" class="text-sm text-slate-600 mb-6">用時：02 分 15 秒</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm transition">🔄 再測一次（新題目）</button>
+            <button onclick="resetQuizToSetup()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">返回設定頁面</button>
+          </div>
+        </div>
+
+        <div id="quiz-wrong-review-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <h3 class="text-base font-black text-navy-900 border-b border-slate-100 pb-2">📝 錯題重溫與規範概念解析</h3>
+          <div id="quiz-wrong-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模式 4：隨身詞彙速查庫 ==================== -->
+    <section id="view-glossary" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="輸入關鍵字即時搜尋（例如：第31條、雙循環、青蒿素、6R、BOT、普通法...）" class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+            <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <select id="glossary-lesson-select" onchange="renderGlossary()" class="text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-800">
+            <option value="all">全部十課詞彙</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="glossary-count-text">共顯示 0 項專有詞彙</span>
+          <button onclick="document.getElementById('glossary-search').value=''; document.getElementById('glossary-lesson-select').value='all'; renderGlossary();" class="text-navy-800 hover:underline font-semibold">清除搜尋條件</button>
+        </div>
+      </div>
+
+      <div id="glossary-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-10">
+    聖文德書院 公民與社會發展科教研組 ・ HKDSE 主題一至主題三專有詞彙與核心概念溫習系統
+  </footer>
+
+  <script>
+    // ==================== 完整十課結構化知識庫 ====================
+    const LESSONS = [
+      { id: 'T1-L1', theme: 'T1', themeName: '主題一：「一國兩制」下的香港', label: '中四 課題1：「一國兩制」的內涵和實踐' },
+      { id: 'T1-L2', theme: 'T1', themeName: '主題一：「一國兩制」下的香港', label: '中四 課題2：國家情況與國民身份認同' },
+      { id: 'T1-L3', theme: 'T1', themeName: '主題一：「一國兩制」下的香港', label: '中四 課題3：香港社會的多元文化特徵' },
+      { id: 'T2-L1', theme: 'T2', themeName: '主題二：改革開放以來的國家', label: '中五 課題1：人民生活的轉變與綜合國力' },
+      { id: 'T2-L2', theme: 'T2', themeName: '主題二：改革開放以來的國家', label: '中五 課題2：國家的發展與香港融入國家發展大局' },
+      { id: 'T2-L3', theme: 'T2', themeName: '主題二：改革開放以來的國家', label: '中五 課題3：參與國際事務' },
+      { id: 'T3-L1', theme: 'T3', themeName: '主題三：互聯相依的當代世界', label: '中六 課題1：經濟全球化' },
+      { id: 'T3-L2', theme: 'T3', themeName: '主題三：互聯相依的當代世界', label: '中六 課題2：科技發展與資訊素養' },
+      { id: 'T3-L3', theme: 'T3', themeName: '主題三：互聯相依的當代世界', label: '中六 課題3：可持續發展' },
+      { id: 'T3-L4', theme: 'T3', themeName: '主題三：互聯相依的當代世界', label: '中六 課題4：公共衞生與人類健康' },
+    ];
+
+    const TERMS_DATA = [
+      // 主題一 課題1
+      { id: 't1-1-1', lesson: 'T1-L1', term: '三條不平等條約', def: '19世紀中葉以來英國憑藉武力與外交強迫清政府簽訂的三條條約：(1) 1842年《南京條約》（第一次鴉片戰爭後永久割讓香港島）；(2) 1860年《北京條約》（第二次鴉片戰爭後永久割讓界限街以南九龍半島）；(3) 1898年《展拓香港界址專條》（租借新界99年至1997年6月30日止）。中華人民共和國成立後一貫拒絕承認。' },
+      { id: 't1-1-2', lesson: 'T1-L1', term: '恢復行使主權', def: '中國自古以來一直擁有香港的主權，從未放棄；因歷史原因主權曾一度未能行使，故1997年7月1日中國是「恢復對香港行使主權」，而非「收回主權」或「重新獲得主權」。' },
+      { id: 't1-1-3', lesson: 'T1-L1', term: '聯合國非殖民化特別委員會（1972年決議）', def: '1972年聯合國大會通過決議，將香港和澳門從殖民地名單中刪去，確認香港不具有自決或獨立地位，認可中國對香港的主權立場，為中國和平解決香港問題奠定國際法基礎。' },
+      { id: 't1-1-4', lesson: 'T1-L1', term: '「一國兩制」與《中英聯合聲明》', def: '「一國兩制」是鄧小平為實現國家和平統一提出的基本國策，指在一個中國前提下，國家主體堅持社會主義制度，港澳台保持原有資本主義制度長期不變。1984年12月19日中英簽署《中英聯合聲明》，確認1997年7月1日中國對香港恢復行使主權。' },
+      { id: 't1-1-5', lesson: 'T1-L1', term: '草委會、諮委會與籌委會', def: '• 基本法起草委員會（草委會，1985年）：全國人大成立，負責起草《基本法》。\n• 基本法諮詢委員會（諮委會）：受草委會委託在港廣泛收集社會意見。\n• 香港特別行政區籌備委員會（籌委會，1996年）：全國人大常委會成立，負責籌組推選委員會、第一屆政府及立法會產生辦法。' },
+      { id: 't1-1-6', lesson: 'T1-L1', term: '單一制、主權與治權、授權與被授權關係', def: '• 單一制：中國只有一部《憲法》和一個中央機關體系，地方無固有權力，權力完全來自中央授權。\n• 主權與治權：香港主權與治權皆屬中央，中央透過設立特區並授權其高度自治行使治權。\n• 授權與被授權關係：香港特區的高度自治權由全國人大透過《基本法》授予，中央對高度自治擁有監督權。' },
+      { id: 't1-1-7', lesson: 'T1-L1', term: '全面管治權', def: '中央對香港特區擁有的完整管治權力，包括：(1) 中央直接在香港特區行使的權力（外交、防務、任命特首及主要官員、修憲釋法等）；(2) 授權香港特區依法實行高度自治；(3) 對香港特區高度自治行使監督權。' },
+      { id: 't1-1-8', lesson: 'T1-L1', term: '「母法」與「子法」關係及重要憲制條文', def: '《憲法》是國家根本大法（母法），《基本法》是根據《憲法》制定的全國性法律（子法）。\n• 《憲法》第31條及第62條：設立特別行政區及其制度的憲制依據。\n• 《基本法》第1、12條：香港是中國不可分離的部分，直轄於中央人民政府（一國原則）。\n• 《基本法》第2條：全國人大授權香港實行高度自治。\n• 《基本法》第5條：不實行社會主義制度，保持資本主義制度五十年不變。\n• 《基本法》附件三：列明適用於香港的全國性法律清單。' },
+      { id: 't1-1-9', lesson: 'T1-L1', term: '總體國家安全觀（五大要素）', def: '2014年4月15日由習近平提出，並寫入2015年《國家安全法》。核心五大要素：「以人民安全為宗旨、政治安全為根本、經濟安全為基礎、軍事科技文化社會安全為保障、促進國際安全為依託」，統籌傳統安全與非傳統／新型安全領域（共20個領域）。' },
+      { id: 't1-1-10', lesson: 'T1-L1', term: '《香港國安法》「決定＋立法」與四類罪行', def: '2020年採兩步走制定：(1) 全國人大通過《涉港國安決定》並授權常委會立法；(2) 全國人大常委會制定《香港國安法》並列入《基本法》附件三。\n懲治四類罪行：分裂國家罪、顛覆國家政權罪、恐怖活動罪、勾結外國或者境外勢力危害國家安全罪。' },
+      { id: 't1-1-11', lesson: 'T1-L1', term: '維護國家安全機構（公署與特區機構）', def: '• 駐港國安公署（中央設立）：分析研判形勢、監督指導協調支持特區、收集情報、依法辦理特定嚴重危害國安案件。\n• 香港特區維護國家安全委員會（國安委）：行政長官任主席，設中央指派國家安全事務顧問，決定不受司法覆核。\n• 警務處國安處（執法偵查）及律政司國安檢控科（檢控）。' },
+      { id: 't1-1-12', lesson: 'T1-L1', term: '《香港國安法》四大法治原則（第4及第5條）', def: '第4條規定尊重和保障人權；第5條列明四大法治原則：(1) 罪刑法定原則（法無明文規定不為罪）；(2) 無罪推定原則（未經判罪前假定無罪）；(3) 保障訴訟權利原則（享有辯護及聘請律師權利）；(4) 一事不再審原則（最終確認有罪或無罪後不得就同一行為再審）。' },
+      { id: 't1-1-13', lesson: 'T1-L1', term: '行政主導與行政長官「雙首長、雙重負責」', def: '• 行政主導：行政機關在制定公共政策與立法議程上處於主動主導地位，行政與立法各司其職、互相配合與制衡，司法獨立。\n• 雙首長：行政長官既是香港特區首長，又是特區政府首長。\n• 雙重負責：同時向中央人民政府和香港特別行政區負責。' },
+      { id: 't1-1-14', lesson: 'T1-L1', term: '立法會90席產生辦法、分組點票與資審會', def: '• 立法會90席：選舉委員會界別（40席）、功能界別（30席）、分區直接選舉（20席）。\n• 點票制：政府法案採「簡單多數制」；議員私人法案採「分組點票制」（選委界別組，以及功能界別與地區直選合併組，兩組須各過半數）。\n• 候選人資格審查委員會（資審會）：根據國安委意見書審查確認候選人擁護《基本法》及效忠特區的資格。' },
+      { id: 't1-1-15', lesson: 'T1-L1', term: '法治精神四大支柱、普通法與司法覆核', def: '• 法治四大支柱：遵守法律、司法獨立、法律面前人人平等、公平公開審訊。\n• 普通法制度：重視遵循先例、案例法及陪審團制度；「法不溯及既往」指法律對生效前行為不具追溯力。\n• 司法覆核：高等法院原訟法庭審查公權力決策的「合法性」與「合憲性」（不審查政策是否合適）。\n• 法律援助：申請人須同時通過「經濟審查」及「案情審查」。' },
+      { id: 't1-1-16', lesson: 'T1-L1', term: '永久性居民 vs 非永久性居民與《基本法》第42條', def: '• 永久性居民（第24條）：擁有居留權，不被遞解離境，享有選舉權和被選舉權；非永久性居民無居留權及選舉權。\n• 基本義務（第42條）：香港居民和在港其他人有遵守香港特區實行法律的義務。' },
+
+      // 主題一 課題2
+      { id: 't1-2-1', lesson: 'T1-L2', term: '國體、根本制度與根本政治制度', def: '• 國體：人民民主專政。\n• 根本制度：社會主義制度。\n• 根本政治制度：人民代表大會制度（合資格選民選出各級人大代表，由人大產生其他國家機關並對其監督）。' },
+      { id: 't1-2-2', lesson: 'T1-L2', term: '多黨合作和政治協商制度與人民政協職能', def: '中國共產黨是唯一「執政黨」，八個民主黨派是「參政黨」。中國人民政治協商會議（人民政協）主要職能為「政治協商、民主監督、參政議政」（注意：政協不是國家權力機關，無立法權）。' },
+      { id: 't1-2-3', lesson: 'T1-L2', term: '民族區域自治制度與單一國籍制', def: '• 民族區域自治制度：在國家統一領導下，各少數民族聚居的地方實行區域自治，設立自治機關行使自治權。\n• 單一國籍制：《國籍法》規定中國不承認中國公民具有雙重國籍。' },
+      { id: 't1-2-4', lesson: 'T1-L2', term: '中央國家機關架構', def: '• 全國人大及其常委會：最高國家權力機關。\n• 國家主席：代表國家的元首。\n• 國務院：最高國家行政機關（中央人民政府）。\n• 中央軍委：最高軍事領導機構。\n• 國家監察委員會：最高監察機關。\n• 最高人民法院（最高審判機關）與最高人民檢察院（最高檢察機關）。' },
+      { id: 't1-2-5', lesson: 'T1-L2', term: '中華民族「多元一體」與民族政策', def: '中國由漢族及55個少數民族（共56個民族）組成，呈現「多元一體」格局。「民族平等」是基礎（每民族至少一名全國人大代表、保障少數民族語言文字），「民族團結」是根本原則（推動西部大開發及興邊富民行動實現共同繁榮）。' },
+      { id: 't1-2-6', lesson: 'T1-L2', term: '國家象徵（國旗、國徽、國歌）與附件三立法', def: '• 國旗（五星紅旗）：紅色象徵革命，五星象徵黨領導下人民大團結；升旗時須升至最高（高於區旗）。\n• 國徽：五星照耀下的天安門（周圍為穀穗和齒輪），嚴禁用於商標、廣告及日常陳設。\n• 國歌（《義勇軍進行曲》）：田漢作詞、聶耳作曲；《國旗法》《國徽法》《國歌法》已列入《基本法》附件三並在港本地立法，侮辱者最高監禁3年。' },
+      { id: 't1-2-7', lesson: 'T1-L2', term: '國家觀念四要素', def: '培養國家觀念包含四個層面：(1) 認識國家（了解歷史與國情）；(2) 尊重國家（遵守使用國家象徵禮儀）；(3) 維護國家的尊嚴（履行法定義務）；(4) 增強國家認同感（建立對國家和民族的歸屬感與責任感）。' },
+      { id: 't1-2-8', lesson: 'T1-L2', term: '國家高新科技與基礎建設成就', def: '「中國製造」升級為「中國智造」：神舟飛船與天宮空間站、北斗衛星導航系統、「墨子號」量子衛星、「蛟龍號」載人潛水器、「中國天眼」FAST射電望遠鏡、C919大客機；「八縱八橫」高速鐵路網、三峽工程（世界最大水利水電工程）及可再生能源領先全球。' },
+      { id: 't1-2-9', lesson: 'T1-L2', term: '「脫貧攻堅戰」與「兩免一補」', def: '• 脫貧攻堅戰：採取「精準扶貧」策略，按「一收入、兩不愁三保障」（不愁吃穿；義務教育、基本醫療、住房安全有保障）標準，2020年底消除「絕對貧窮」。\n• 教育政策：實行免費「九年義務教育」及「兩免一補」（免雜費、免書本費、補助寄宿生生活費）。' },
+      { id: 't1-2-10', lesson: 'T1-L2', term: '粵港澳大灣區、「一區兩園」與《CEPA》', def: '• 粵港澳大灣區：香港、澳門兩個特區及廣東珠三角九市（「9+2」城市群），一個國家、兩種制度、三個關稅區、三種貨幣，形成「一小時生活圈」。\n• 「一區兩園」：落馬洲河套深港科技創新合作區（深圳園區＋香港園區）。\n• 《CEPA》：原產香港貨物零關稅進口內地；配合滬港通、深港通、債券通及跨境理財通鞏固離岸人民幣中心地位。' },
+
+      // 主題一 課題3
+      { id: 't1-3-1', lesson: 'T1-L3', term: '以中華文化為主體的多元文化', def: '香港文化的根本定位：香港自古是中國領土，華人佔人口絕大多數，中華文化是香港社會文化的根基與主體；同時因歷史發展與國際都會地位，匯聚西方及世界各地文化，形成中西薈萃面貌。' },
+      { id: 't1-3-2', lesson: 'T1-L3', term: '中華文化淵源、早期經濟與「四大民系」', def: '• 中華文化：源遠流長、從未中斷（如仰韶、龍山、良渚文化），重視「人文精神」與「尚和合、求大同」。\n• 早期四大經濟支柱：採珠業、香業、製鹽業及漁農業。\n• 四大民系：圍頭人、客家人、鶴佬人及水上人（蜑家人）。' },
+      { id: 't1-3-3', lesson: 'T1-L3', term: '「兩文三語」政策與《種族歧視條例》', def: '• 「兩文三語」：「兩文」為中文、英文（《基本法》第9條法定語文）；「三語」為粵語、英語、普通話。\n• 少數族裔保障：香港人口約8%為少數族裔，2009年生效的《種族歧視條例》禁止種族歧視、騷擾或中傷；教育局亦推行「中國語文課程第二語言學習架構」。' },
+      { id: 't1-3-4', lesson: 'T1-L3', term: '形成香港多元文化的四大因素', def: '(1) 獨特的歷史背景和發展軌跡（自古受中華文化薰陶＋英治時期傳入西方制度文化＋中外貿易樞紐）；(2) 居民背景多元（內地不同省市移民＋海外專才及少數族裔）；(3) 政府政策與法律保障（信仰自由、保育古蹟、西九文化區）；(4) 社會包容度高。' },
+      { id: 't1-3-5', lesson: 'T1-L3', term: '文化傳承 vs 文化創新', def: '• 文化傳承：保留並延續傳統精髓與習俗，如清明祭祖、年廿八洗碌柚葉、粵港澳聯合申報「粵劇」列入人類非物質文化遺產。\n• 文化創新：在保留傳統精神基礎上融合現代或外來元素，如時尚長衫、港樂交響樂版《梁祝》、冰皮月餅、臨床「靜觀」治療。' },
+      { id: 't1-3-6', lesson: 'T1-L3', term: '香港社會文化四大特徵與「中外文化藝術交流中心」', def: '• 四大特徵：多元性（多宗教與中西價值並存）、包容性（茶餐廳飲食融合、六宗教領袖座談會和諧共處）、開放性（戰前騎樓、歷史建築「景賢里」中西合璧）、商業性（文化創意與古蹟旅遊）。\n• 「十四五」新定位：建設「中外文化藝術交流中心」（如西九文化區、法國五月、亞裔藝采）。' },
+
+      // 主題二 課題1
+      { id: 't2-1-1', lesson: 'T2-L1', term: '「對內改革，對外開放」與「摸着石頭過河」', def: '1978年中共十一屆三中全會確立的基本國策，放棄「以階級鬥爭為綱」，轉向以經濟建設為中心。「摸着石頭過河」指在缺乏現成經驗下大膽探索、穩步前進、試點先行（如經濟特區、農村承包制），成功後再推向全國。' },
+      { id: 't2-1-2', lesson: 'T2-L1', term: '先富帶動後富（共同富裕）與「三步走」戰略', def: '• 先富帶動後富：先發展條件較佳的東部沿海地區，讓一部分人和地區先富起來，再透過西部大開發、振興東北、中部崛起帶動內陸，最終實現共同富裕。\n• 「三步走」戰略：解決溫飽 → 達到小康 → 建國一百周年（21世紀中葉）建成社會主義現代化強國。' },
+      { id: 't2-1-3', lesson: 'T2-L1', term: '社會主義市場經濟與城鄉二元經濟改革', def: '• 社會主義市場經濟：以公有制為主體、多種所有制共同發展，在國家宏觀調控下發揮市場配置資源的決定性作用（取代單一計劃經濟）。\n• 戶籍制度改革：打破改革前「城鄉二元經濟」限制，建立城鄉統一「居民戶口」，放寬農民工城鎮落戶。' },
+      { id: 't2-1-4', lesson: 'T2-L1', term: '對內改革四大支柱措施', def: '1. 家庭聯產承包責任制：農民承包土地、定額上繳後餘糧自留買賣，打破「吃大鍋飯」。\n2. 鄉鎮企業：低稅與貸款優惠就地吸納農村剩餘勞動力。\n3. 國有企業改革：政企分開、1992年起推行股份制及上市集資、小型國企轉民營。\n4. 個體與民營經濟：1979年起發放個體戶執照，吸納返城知青，促進向市場經濟轉型。' },
+      { id: 't2-1-5', lesson: 'T2-L1', term: '對外開放歷程與外資政策轉型', def: '1980年設立深圳、珠海、汕頭、廈門四個「經濟特區」；1984年起開放沿海城市；1990年代開放沿江沿邊及內陸；2001年加入世界貿易組織（WTO）；2013年起設自由貿易試驗區；2007年起限制「三高」（高物耗、高能耗、高污染）外資；2020年實施《外商投資法》。' },
+      { id: 't2-1-6', lesson: 'T2-L1', term: '「精準扶貧」與「造血式」扶貧（「扶貧先扶智」）', def: '• 精準扶貧：針對致貧原因「因地制宜、分類施策」（產業扶貧、電商扶貧、易地搬遷、生態保護扶貧、社會保障兜底）。\n• 「造血式」扶貧：改變單純發救濟金（「輸血」），透過教育技能培訓（「扶貧先扶智」）與特色產業培養自我脫貧能力。' },
+      { id: 't2-1-7', lesson: 'T2-L1', term: '分級診療制、全民醫保與「大城市病」', def: '• 醫療改革：實行「分級診療制」及基本藥物制度，建立覆蓋城鄉的全民醫保網，人均預期壽命升至77.3歲。\n• 「大城市病」：城市化率逾六成後出現住房擠迫、交通擁堵、空氣污染、「垃圾圍城」及公共設施不敷應用，須建「城市新區」疏導。' },
+      { id: 't2-1-8', lesson: 'T2-L1', term: '綜合國力（硬實力 vs 軟實力）與北京冬奧案例', def: '• 硬實力（可量化有形力量）：經濟實力（GDP全球第二、外匯儲備與貨物出口全球第一）、科技實力、國防實力、自然資源、教育水平。\n• 軟實力（無形力量）：政治管治力、外交影響力、文化影響力（孔子學院）。\n• 2022北京冬奧（「雙奧之城」）：閉環管理防疫（政治管治）、二氧化碳製冷與100%綠電（科技環保）、春節體驗與「冰墩墩」「雪容融」（文化自信）。' },
+
+      // 主題二 課題2
+      { id: 't2-2-1', lesson: 'T2-L2', term: '「十四五」規劃、2035年遠景目標與五大新發展理念', def: '• 「十四五」規劃（2021–2025年）：保持GDP增長在合理區間（不設硬性數字），並訂立2035年基本實現社會主義現代化遠景目標（註：「全面建成小康社會」是「十三五」目標）。\n• 五大新發展理念（2018年寫入憲法）：「創新、協調、綠色、開放、共享」。' },
+      { id: 't2-2-2', lesson: 'T2-L2', term: '「國內國際雙循環」新發展格局', def: '全稱「以國內大循環為主體、國內國際雙循環相互促進的新發展格局」。背景是外貿佔GDP比重由64.2%降至31.7%及國際保護主義抬頭；策略是以擴大內需、消費升級（「國內大循環」）為主導，同時堅持高水平對外開放（「國際循環」）互相促進。' },
+      { id: 't2-2-3', lesson: 'T2-L2', term: '數字經濟與新型基礎設施建設（新基建）', def: '• 數字經濟：以數碼技術為基礎、互聯網為媒介的經濟活動。\n• 「新基建」：加快5G網絡、人工智能、物聯網、工業互聯網及大數據中心建設，同時研發「卡脖子」關鍵核心技術（全社會研發經費年均增長7%以上）。' },
+      { id: 't2-2-4', lesson: 'T2-L2', term: '「碳達峰」與「碳中和」（「雙碳」目標）', def: '• 碳達峰（2030年前）：二氧化碳排放量達到歷史峰值後不再增長並逐步回落。\n• 碳中和（2060年前）：透過植樹造林、節能減排與碳捕集抵銷機制實現「淨零排放」（非完全零產生）。配套包括碳排放權市場化交易、綠色金融、生態保護紅線及國家公園體系（三江源、大熊貓國家公園等）。' },
+      { id: 't2-2-5', lesson: 'T2-L2', term: '應對人口老化政策（「十四五」規劃）', def: '放寬每對夫婦生育三名子女（三孩政策）、建設普惠托育機構、研究延長產假及育兒假；加強公辦私營及居家養老服務，並「逐步延遲法定退休年齡」以維持勞動力供應。' },
+      { id: 't2-2-6', lesson: 'T2-L2', term: '「十四五」規劃賦予香港的「八大中心」定位', def: '• 四個傳統中心：國際金融中心、國際航運中心、國際貿易中心、亞太區國際法律及解決爭議服務中心。\n• 四個新興中心：國際創新科技中心、國際航空樞紐、中外文化藝術交流中心、區域知識產權貿易中心。' },
+      { id: 't2-2-7', lesson: 'T2-L2', term: '「前研後產」模式與港深創新及科技園', def: '粵港創科合作新模式（「科研在港澳，轉化在內地」），取代昔日「前店後廠」。香港憑藉大學基礎科研實力負責上游研發（「前研」），大灣區內地城市負責技術轉化與大規模生產（「後產」，如大疆、商湯）；落馬洲河套「港深創新及科技園」是本港最大創科平台。' },
+      { id: 't2-2-8', lesson: 'T2-L2', term: '香港協助內地企業「走出去」的四大獨特優勢', def: '1. 制度優勢（「一國兩制」、全國唯一普通法司法管轄區、資金自由進出、低稅制）；2. 專業人才優勢（金融、法律、會計、仲裁調解、知識產權）；3. 國際聯繫與地理優勢（背靠祖國、聯通世界）；4. 語言與文化優勢（兩文三語、熟悉中西商業規則）。' },
+
+      // 主題二 課題3
+      { id: 't2-3-1', lesson: 'T2-L3', term: '獨立自主的和平外交政策與「和平共處五項原則」', def: '• 基本立場：堅持國家主權獨立與領土完整，承諾「永不稱霸、永不擴張、永不謀求勢力範圍」，堅持「一個中國」原則。\n• 和平共處五項原則：互相尊重主權和領土完整、互不侵犯、互不干涉內政、平等互利、和平共處。' },
+      { id: 't2-3-2', lesson: 'T2-L3', term: '全方位外交、「新型大國關係」與「親、誠、惠、容」', def: '• 全方位外交四大重點：均衡發展與各國關係（大國、周邊、發展中國家）、積極參與多邊外交舞台、拓展多領域外交（經貿、能源、文化、醫療）、主動承擔國際責任。\n• 新型大國關係：不衝突、不對抗，相互尊重，合作共贏。\n• 周邊外交理念：「親、誠、惠、容」與「睦鄰、安鄰、富鄰」。' },
+      { id: 't2-3-3', lesson: 'T2-L3', term: '「人類命運共同體」與維持世界和平「三大角色」', def: '• 人類命運共同體：各國相互依存、尊重文明多樣性，透過對話協商共建持久和平、共同繁榮的世界。\n• 三大角色：(1) 建設者（成立亞投行、舉辦G20與奧運）；(2) 貢獻者（參加逾100個政府間組織、300多項公約及22項聯合國維和行動）；(3) 維護者（和平解決爭端，釋除「中國威脅論」）。' },
+      { id: 't2-3-4', lesson: 'T2-L3', term: '「一帶一路」倡議（「三共」原則與「五通」）', def: '全稱「絲綢之路經濟帶」和「21世紀海上絲綢之路」（2013年提出）。\n• 三項合作原則：「共商、共建、共享」（互利共贏、成果公平惠及各方）。\n• 五大合作重點（「五通」）：政策溝通、設施聯通、貿易暢通、資金融通、民心相通。' },
+      { id: 't2-3-5', lesson: 'T2-L3', term: '「一帶一路」設施聯通五大標誌項目', def: '1. 印尼「雅萬高鐵」（142公里，全中國標準高鐵，時速350公里）；\n2. 肯亞「蒙內鐵路」（480公里，時速120公里，大橋離地7米設野生動物通道）；\n3. 中東歐「匈塞鐵路」（連接布達佩斯與貝爾格萊德，與歐盟規範接軌）；\n4. 尼日利亞「萊基港」（採用BOT「建設、營運和移交」模式，中企獲45年經營權後歸還）；\n5. 卡塔爾「盧賽爾體育場」（2022世界盃決賽場館，賽後改建為社區設施）。' },
+      { id: 't2-3-6', lesson: 'T2-L3', term: '亞投行、絲路基金、上合組織與博鰲亞洲論壇', def: '• 亞投行（AIIB，2016年）：首個由亞洲國家主導的多邊國際金融組織；配合「絲路基金」及「雙邊本幣互換協議」促進資金融通。\n• 上海合作組織（2001年）：首個以中國城市命名的政府間國際組織。\n• 博鰲亞洲論壇：總部設於海南博鰲，推動亞洲與世界對話合作。' },
+      { id: 't2-3-7', lesson: 'T2-L3', term: '中國對外援助五大原則與全球維和護航', def: '• 對外援助五原則：幫助受援國提高「自主發展能力」（授人以漁）、不附帶任何政治條件、平等互利、量力而行、與時俱進改革創新。\n• 全球安全貢獻：設立「中國—聯合國和平發展基金」、簽署《核武器不擴散條約》、2008年起派海軍赴亞丁灣索馬里海域護航。' },
+      { id: 't2-3-8', lesson: 'T2-L3', term: '《區域全面經濟夥伴關係協定》（RCEP）與香港「超級聯繫人」', def: '• RCEP（2022年生效）：由東盟發起，連同中日韓澳紐共15國組成，全球最大自貿協定；產品只要40%以上原料來自成員國即可享關稅優惠。\n• 香港「超級聯繫人」：舉辦2022「國際金融領袖投資峰會」；2019年起實施「內地與香港仲裁保全安排」（不論當事人國籍，以香港為仲裁地即可向內地法院申請財產保全）。' },
+
+      // 主題三 課題1
+      { id: 't3-1-1', lesson: 'T3-L1', term: '「地球村」與經濟全球化五大特徵', def: '經濟全球化指經濟要素在全球自由流動、各經濟體相互依存趨向一體化。急速發展四大原因：交通進步、資訊科技發達、政府推動自由貿易、跨國企業湧現。\n五大特徵：原料市場一體化、全球生產鏈形成、商品市場一體化、勞動市場一體化、金融市場一體化。' },
+      { id: 't3-1-2', lesson: 'T3-L1', term: '跨國企業、比較優勢、代工生產（OEM）與全球在地化', def: '• 代工生產（OEM）：跨國企業按「比較優勢」實行國際分工，在已發展國家保留研發設計與品牌推廣，將勞動密集製造工序外判予發展中國家工廠（如H&M在孟加拉設代工廠）。\n• 全球在地化（Glocalisation）：為商品或服務注入本土文化元素以迎合當地消費者喜好。' },
+      { id: 't3-1-3', lesson: 'T3-L1', term: '三大全球性經濟支柱的作用與局限', def: '• 三大支柱：世界貿易組織（WTO）、國際貨幣基金組織（IMF）、世界銀行集團。\n• 三大作用：協調國際貿易、促進國際合作、應對經濟危機。\n• 三大局限：(1) 權力分配不均（已發展國家掌握較大投票權）；(2) 決議約束力不足（難阻保護主義加徵關稅）；(3) 貸款附帶苛刻條件（削弱受援國政策自主權並加重債務）。' },
+      { id: 't3-1-4', lesson: 'T3-L1', term: '跨國企業海外發展利弊（四維評估框架）', def: '1. 國家經濟：(＋) 帶動GDP與稅收、促進產業轉型；(－) 撤資引致失業波動、利潤分配極不均（品牌商佔恤衫零售價75%，代工廠及工人僅佔約5%）擴大貧富差距。\n2. 企業競爭：(＋) 引進技術管理；(－) 壟斷市場打擊本土中小企。\n3. 勞工與消費者：(＋) 創造就業、增加商品選擇；(－) 壓低採購價致剝削工人。\n4. 環境：(－) 轉移高污染工序、助長消費主義浪費資源。' },
+      { id: 't3-1-5', lesson: 'T3-L1', term: '全球勞動市場流動形式與雙向影響', def: '• 兩大形式：「職位轉移」與「勞工流動」（出差公幹、勞務輸出、海外應徵／遙距工作、移民定居；註：國內「城鄉遷移」不屬跨國勞工流動）。\n• 雙向影響：輸出地舒緩失業並獲匯款，但面臨高端人才外流；輸入地填補人力缺口，但可能引發本地勞工就業競爭與文化矛盾。' },
+      { id: 't3-1-6', lesson: 'T3-L1', term: '金融市場開放融合五大表現與利弊', def: '五大表現：資本全球流動、金融市場國際化、金融機構國際化、貨幣國際化、金融監管全球化。\n• 利弊：(＋) 全天候融資與金融創新；(－) 國際熱錢急速進出引發金融危機蔓延、虛擬貨幣監管滯後、削弱各國經濟主權。' },
+      { id: 't3-1-7', lesson: 'T3-L1', term: '新經濟、「三新」、「零工經濟」與「互聯網+」', def: '• 新經濟：由資訊科技革命帶動，以「人力資源」為首要生產要素、「創新」為核心驅動力，涵蓋「新產業、新業態、新商業模式（三新）」。\n• 零工經濟與斜槓族：透過網約平台承接短期彈性工作，但往往缺乏最低工資、工時及工傷賠償等勞工法例保障。\n• 區域表現：香港成為亞洲最大、全球第二大生物科技融資中心；內地推行「互聯網+」推動傳統產業升級。' },
+
+      // 主題三 課題2
+      { id: 't3-2-1', lesson: 'T3-L2', term: '第四次工業革命與「弱／強人工智能」', def: '21世紀進入以AI、大數據與雲端儲存為動力的智能化時代。AI經歷符號邏輯 → 專家系統 → 機器學習。現有商用AI均屬「弱人工智能」（只能執行特定預設任務）；具自我意識與全能學習能力的「強人工智能」仍處構想階段。' },
+      { id: 't3-2-2', lesson: 'T3-L2', term: '大數據（Big Data）三大特徵與限制', def: '• 三大特徵：「數據量大」、「種類多樣」、「處理快速」。\n• 四大應用：精準營銷（推薦系統）、金融風控反洗錢、醫療防疫追蹤、物流存貨管理。\n• 限制：數據不完整、存在「數據噪音」、預測能力有限（難預測從未發生過的新事件）、時效有限、數據壟斷與侵犯私隱。' },
+      { id: 't3-2-3', lesson: 'T3-L2', term: '雲端儲存（Cloud Storage）的優點與限制', def: '• 優點：避免資料遺失（備份）、跨地存取方便、降低硬件及維護成本。\n• 限制：雲端停機（斷網停電）、第三方託管保安風險、黑客網絡攻擊、用戶缺乏設備升級控制權。' },
+      { id: 't3-2-4', lesson: 'T3-L2', term: '智慧城市與新科技衍生的五大社會問題', def: '• 《香港智慧城市藍圖》六大範疇：智慧出行、智慧生活、智慧環境、智慧市民、智慧政府、智慧經濟。\n• 五大社會問題：(1) 結構性失業（AI取代低技術工種）；(2) 數碼鴻溝（基層與長者缺乏科技技能設備難以融入社會）；(3) 侵犯私隱；(4) 網絡安全風險；(5) 法律與道德責任爭議（如自動駕駛事故責任）。' },
+      { id: 't3-2-5', lesson: 'T3-L2', term: '互聯網四階段（Web 1.0–4.0）、物聯網與5G', def: '• 互聯網演進：Web 1.0（以資訊為中心）→ Web 2.0（以人為本／社交網絡）→ Web 3.0（以機器為中心／語意網）→ Web 4.0（以代理為中心）。\n• 物聯網（IoT）：物件配置晶片感應器聯網交換數據；5G具備高速率低時延特性，支援自動駕駛與遙距手術。' },
+      { id: 't3-2-6', lesson: 'T3-L2', term: '資訊素養、「同溫層」效應與辨別虛假資訊四大技巧', def: '• 資訊素養：有效且符合道德地識別、評估、使用及互通資訊的能力，做負責任的「數碼公民」。\n• 同溫層（Echo Chamber）：演算法只推送符合用戶既有立場的資訊，加劇偏見。\n• 辨別虛假資訊四技巧：(1) 培養客觀求真態度；(2) 查核來源（.gov / .edu）與分析動機（是否內容農場）；(3) 檢查內容日期與性質；(4) 善用專業事實查核機構。' },
+      { id: 't3-2-7', lesson: 'T3-L2', term: '香港《版權條例》（2022修訂）與《個人資料（私隱）條例》', def: '• 《版權條例》：原創作品自動獲版權至作者逝世後50年。2022年修訂增設「傳播權利」、擴大「公平處理豁免」（戲仿、諷刺、評論時事、引用獲豁免）及訂立「安全港條文」。\n• 《個人資料（私隱）條例》：2021年修訂將未獲同意披露個人資料的「起底（Doxxing）」行為刑事化。' },
+
+      // 主題三 課題3
+      { id: 't3-3-1', lesson: 'T3-L3', term: '可持續發展定義、兩大要素與三大範疇', def: '1987年《我們共同的未來》報告界定：「既能滿足我們現今的需求，又不損害子孫後代滿足他們需求的能力」。\n• 兩大基本要素：「需要」（優先滿足貧窮人口基本需要）與「限制」（受科技與環境承載力限制）。\n• 三大範疇：經濟、社會、環境協調平衡發展。' },
+      { id: 't3-3-2', lesson: 'T3-L3', term: '可持續發展「三大價值原則」', def: '1. 公平性原則：包含「代內公平」（當代人平等權利）、「區際公平」（開發資源不損害他國環境）及「代際公平」（維護子孫後代資源權利）。\n2. 持續性原則：不超越生態承載力，協助環境再生。\n3. 共同性原則：各國共同遵從公平與持續原則。' },
+      { id: 't3-3-3', lesson: 'T3-L3', term: '《21世紀議程》與《2030年可持續發展目標》（17項SDGs）', def: '1992年里約熱內盧環發大會訂立《21世紀議程》；2015年聯合國峰會通過《2030年可持續發展目標》，訂立17項全球目標（涵蓋無貧窮、零饑餓、清潔飲水、清潔能源、負責任消費生產、氣候行動、水下及陸地生物等）。' },
+      { id: 't3-3-4', lesson: 'T3-L3', term: '生物多樣性三層次與「就地保護 vs 遷地保護」', def: '• 三層次：遺傳（基因）多樣性、物種多樣性、生態系統多樣性。\n• 保育方式：「就地保護」是在原生地設立自然保護區（如國家公園、郊野公園、大堡礁海洋公園）；「遷地保護」是將瀕危物種移至動物園或植物園人工繁殖。' },
+      { id: 't3-3-5', lesson: 'T3-L3', term: '「6R」綠色消費原則、生產者責任制與廢物管理五層級', def: '• 「6R」原則：減少使用（Reduce）、重複使用（Reuse）、維修保養（Repair）、循環再造（Recycle）、代替使用（Replace）、拒絕使用（Refuse）。\n• 廢物管理優先次序：避免生產（源頭減廢）> 重用 > 回收 > 循環再造 > 棄置（最終處置）。' },
+      { id: 't3-3-6', lesson: 'T3-L3', term: '低碳交通三大措施與中外環保實踐', def: '• 三大措施：推廣新能源汽車（電動車）、發展集體運輸系統（如香港TOD公共運輸導向模式）、發展慢行交通（步行與單車，如丹麥哥本哈根）。\n• 廢物與消費實踐：上海垃圾四分類、香港「惜食香港運動」與「綠在區區」、韓國按量隨袋收費與綠色信用卡、歐盟《循環經濟行動計劃》賦予消費者「維修權」。' },
+      { id: 't3-3-7', lesson: 'T3-L3', term: '五大持份者在環境保育的角色與責任', def: '1. 政府：決策者（《香港氣候行動藍圖2050》四大減碳策略：淨零發電、節能綠建、綠色運輸、全民減廢）、執行者、協調者、監管者（環評EIA）、推廣者、合作者。\n2. 教育界：教育者、建設者（綠色校園）、促進者（研發環保建材）。\n3. 工商界：實踐者（港交所ESG報告指引）、評估者、推廣者。\n4. 非政府組織（NGO）：監察者、推廣者、倡議者（無飲管運動）。\n5. 個人：消費者（三用原則：物盡其用、廢物利用、循環再用）、響應者、關注者。' },
+
+      // 主題三 課題4
+      { id: 't3-4-1', lesson: 'T3-L4', term: '公共衞生定義、四大力量與五大範疇', def: '公共衞生是預防疾病、延長壽命、增進身心健康的科學與藝術，須集合「個人、政府、社區、國際組織」四大力量。\n五大範疇：(1) 健康教育；(2) 疾病預防；(3) 醫療服務；(4) 醫療衞生政策；(5) 疾病、藥物及醫療科技研究。' },
+      { id: 't3-4-2', lesson: 'T3-L4', term: '人類衞生健康共同體與「健康絲綢之路」', def: '在全球化下傳染病極易跨境擴散，中國提出構建「人類衞生健康共同體」，呼籲各國守望相助；並透過「健康絲綢之路」向「一帶一路」沿線國家援建醫療設施與培訓醫護人才。' },
+      { id: 't3-4-3', lesson: 'T3-L4', term: '五大公共衞生指標', def: '1. 出生時平均預期壽命（反映整體健康水平）；\n2. 發病率（一定時間內新發病比率）與死亡率（死於某病與總人口比率）；\n3. 嬰兒夭折率（每千名活產嬰兒於「一歲前」死亡人數，反映基層醫療與母嬰營養）；\n4. 醫療衞生開支比率（公私營醫療總開支佔GDP百分比）；\n5. 醫護人員和人口比例（反映醫療人力資源充足程度）。' },
+      { id: 't3-4-4', lesson: 'T3-L4', term: '世界衞生組織（WHO）七大角色和功能', def: '1. 制定者（與糧農組織頒布《食品法典》）；\n2. 領導者（召開世界衞生大會）；\n3. 監察者（收集統計數據並發表評估報告）；\n4. 協調者（成立「新冠疫苗全球獲取機制 COVAX」促進疫苗公平分配）；\n5. 支援者（設突發事件應急基金支援長期緊急狀況國家）；\n6. 促進者（推動醫學科研）；\n7. 宣傳者（建立「世衞組織學院」培訓人才）。' },
+      { id: 't3-4-5', lesson: 'T3-L4', term: '青蒿素抗瘧研究（屠呦呦的醫學突破）', def: '針對傳統抗瘧藥「氯喹」出現瘧原蟲抗藥性的局限，中國藥學家屠呦呦於1972年成功提取「青蒿素」（2015年獲諾貝爾獎），具有價格低廉、大幅降低死亡率的優點，獲西非貝寧民眾譽為「來自遙遠東方的神藥」。' },
+      { id: 't3-4-6', lesson: 'T3-L4', term: '中國多邊醫療衞生合作與援非貢獻', def: '1963年起派醫療隊援非，2008年起設數十個防治瘧疾中心；積極參與APEC衞生工作組、上合組織衞生部長會議、中國—東盟傳統醫藥高峰論壇及金磚國家傳統醫藥高級別會議（2017年發表《天津公報》）。' },
+      { id: 't3-4-7', lesson: 'T3-L4', term: '香港在推動全球醫學科研與防疫的角色', def: '• 國際科研合作：2000年成立「香港大學—巴斯德研究中心」，2003年SARS期間袁國勇團隊率先發現病原體為SARS冠狀病毒。\n• 阻截跨境傳播三大防線：(1) 實施口岸檢疫（體溫監測及核酸／快測採樣）；(2) 製作多語言健康衞生宣傳資訊；(3) 嚴格疫苗接種入境規定。' }
+    ];
+
+    const TRAPS_DATA = [
+      { lesson: 'T1-L1', wrong: '收回主權 / 重新取得主權', right: '恢復對香港行使主權', reason: '中國自古以來擁有香港主權，只是曾被英國侵佔而未能行使。' },
+      { lesson: 'T1-L1', wrong: '三權分立 / 分權制衡', right: '行政主導（三權各司其職，行政與立法互相配合與制衡，司法獨立）', reason: '香港特區是地方行政區域，實行以行政長官為首的行政主導制。' },
+      { lesson: 'T1-L1', wrong: '《基本法》是香港的小憲法', right: '《基本法》是香港特區的憲制性文件 / 全國性法律', reason: '全國只有一部《憲法》（母法），《基本法》是根據《憲法》制定的子法。' },
+      { lesson: 'T1-L1', wrong: '司法覆核審查政府政策是否合適', right: '司法覆核只審查決策的「合法性」與「合憲性」', reason: '法庭不會代替政府決定政策優劣，只審視有否越權或違反程序公義。' },
+      { lesson: 'T1-L2', wrong: '中國共有 55 個民族', right: '中國共有 56 個民族（漢族 + 55 個少數民族）', reason: '審題時須看清問「少數民族數目（55個）」還是「全國民族總數（56個）」。' },
+      { lesson: 'T1-L2', wrong: '人民政協是最高國家權力機關 / 負責立法', right: '全國人大是最高國家權力機關；人民政協負責「政治協商、民主監督、參政議政」', reason: '政協是愛國統一戰線組織，並非國家權力機關，不具備立法權。' },
+      { lesson: 'T1-L2', wrong: '國歌由聶耳作詞、田漢作曲', right: '國歌《義勇軍進行曲》由「田漢作詞、聶耳作曲」', reason: '經典歷史常識題，切勿將作詞人與作曲人對調。' },
+      { lesson: 'T1-L2', wrong: '大灣區由兩個特區及十二個內地城市組成', right: '大灣區由香港、澳門兩個特區及廣東省「九個」城市（9+2）組成', reason: '珠三角九市為廣州、深圳、珠海、佛山、惠州、東莞、中山、江門、肇慶。' },
+      { lesson: 'T1-L3', wrong: '香港文化以英國文化為底蘊', right: '香港文化以「中華文化為主體」，並融合西方及各地文化', reason: '香港自古是中國領土，華人佔人口絕大多數，中華文化是根本與主體。' },
+      { lesson: 'T1-L3', wrong: '「兩文三語」是指中英文及粵英法語', right: '「兩文」為中文、英文；「三語」為粵語、英語、普通話', reason: '切勿將普通話寫成其他外語；而香港法定語文為中文和英文。' },
+      { lesson: 'T2-L1', wrong: '中國實行「計劃市場經濟」', right: '中國由改革前的「計劃經濟」轉型為「社會主義市場經濟」', reason: '切勿把「計劃經濟」與「市場經濟」混寫成「計劃市場經濟」。' },
+      { lesson: 'T2-L1', wrong: '軍事實力、教育水平屬於軟實力', right: '軍事實力、教育水平屬於「硬實力」；政治、外交、文化影響力屬於「軟實力」', reason: '凡可被客觀統計量化（如軍費、GDP、入學率）的均歸入硬實力。' },
+      { lesson: 'T2-L2', wrong: '「十四五」規劃目標是全面建成小康社會', right: '「全面建成小康社會」是「十三五」目標；「十四五」聚焦高質量發展並銜接 2035 年遠景目標', reason: '2020年底已實現全面脫貧與全面建成小康社會，時間線切勿混淆。' },
+      { lesson: 'T2-L2', wrong: '「碳中和」是指完全停止排放任何溫室氣體', right: '「碳中和」是指碳排放量與碳吸收／抵銷量相抵，達至「淨零排放」', reason: '透過植樹或碳捕集抵銷排放量，達到淨零排放，而非完全零產生。' },
+      { lesson: 'T2-L3', wrong: '中國援助發展中國家附帶政治或意識形態條件', right: '中國對外援助堅持「不附帶任何政治條件」與「幫助受援國提高自主發展能力」', reason: '尊重受援國主權與發展道路，體現平等互利原則。' },
+      { lesson: 'T2-L3', wrong: '蒙內鐵路與雅萬高鐵最高時速相同（均為 350 公里）', right: '印尼「雅萬高鐵」最高時速 350 公里；肯亞「蒙內鐵路」最高時速 120 公里', reason: '雅萬高鐵是高速鐵路；蒙內鐵路是客貨混跑標準軌鐵路，並設有野生動物通道。' },
+      { lesson: 'T3-L1', wrong: '「城鄉遷移」屬於經濟全球化下的勞工流動', right: '經濟全球化下的勞工流動是指「跨國家／跨地域」流動（如勞務輸出、海外應徵）', reason: '「城鄉遷移」屬於一國之內的國內人口流動，並非跨國勞動市場一體化。' },
+      { lesson: 'T3-L1', wrong: '「新經濟」的首要生產要素是資金或土地', right: '「新經濟」是知識型與創新經濟，首要生產要素是「人力資源」，核心驅動力是「創新」', reason: '傳統經濟依賴土地、勞力與資本；新經濟則依賴高素質人才與新科技基建。' },
+      { lesson: 'T3-L2', wrong: '現時自動駕駛與聊天機械人已屬「強人工智能」', right: '現時所有商用 AI 均屬「弱人工智能」；具自我意識的「強人工智能」仍處構想階段', reason: '弱人工智能只能按訓練執行特定任務，缺乏跨領域自主思考能力。' },
+      { lesson: 'T3-L2', wrong: '大數據分析可以準確預測所有未來突發事件', right: '大數據依賴歷史與現有數據建模，「未能預測從未發生過的新事件」', reason: '且受「數據噪音」、數據不完整及時效性限制，不能盲目盡信。' },
+      { lesson: 'T3-L3', wrong: '廢物管理應以「回收」或「焚化」為最優先', right: '廢物管理層級最優先是「避免生產（源頭減廢）」，其次才是重用、回收、循環再造與棄置', reason: '減少製造廢物比事後回收處理更能節省能源與減輕堆填區壓力。' },
+      { lesson: 'T3-L3', wrong: '「就地保護」是把瀕危動物遷往動物園人工繁殖', right: '「就地保護」是在原生地設立自然保護區；遷往動物園繁殖稱為「遷地保護」', reason: '就地保護能同時保育該物種及其賴以生存的完整自然生態系統。' },
+      { lesson: 'T3-L4', wrong: '「嬰兒夭折率」是指 5 歲以下兒童死亡率', right: '「嬰兒夭折率」是指某年每千名活產嬰兒於「一歲前」死亡的人數', reason: '能敏銳反映當地基層醫療衞生水平及母嬰營養狀況。' },
+      { lesson: 'T3-L4', wrong: '「醫療衞生開支比率」是指醫療開支佔政府總開支的比例', right: '「醫療衞生開支比率」是指公、私營醫療系統總開支佔「本地生產總值（GDP）」的比例', reason: '注意分母是「本地生產總值（GDP）」，且涵蓋公營及私營開支。' }
+    ];
+
+    const QUIZ_BANK = [
+      // 主題一題庫
+      { theme: 'T1', lesson: 'T1-L1', type: 'tf', q: '《基本法》的修改權屬於全國人大常委會，而解釋權則屬於全國人民代表大會。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 1, exp: '修改權屬於「全國人民代表大會」，解釋權則屬於「全國人民代表大會常務委員會」，切勿對調。' },
+      { theme: 'T1', lesson: 'T1-L1', type: 'tf', q: '根據《香港國安法》第 5 條，被告人在未經司法機關判罪之前均假定無罪，體現了「無罪推定原則」。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。控方必須在毫無合理疑點下證明被告有罪，保障被捕人士法律權益。' },
+      { theme: 'T1', lesson: 'T1-L1', type: 'mcq', q: '以下哪項關於香港特別行政區政治體制的描述是正確的？', options: ['實行西方三權分立制度，行政與立法完全互不隸屬', '實行以行政長官為首的行政主導制，司法機關獨立運作', '立法會 90 席全數由分區直接選舉產生', '行政長官只需向香港特區負責，無需向中央人民政府負責'], answer: 1, exp: '香港實行行政主導制，行政長官具有「雙首長」和「雙重負責」地位；立法會90席由選委界(40)、功能界別(30)及地區直選(20)產生。' },
+      { theme: 'T1', lesson: 'T1-L1', type: 'mcq', q: '下列哪項權力是由中央直接行使，而非授予香港特別行政區行使？', options: ['發行港幣及制定貨幣金融政策', '審理特區內所有案件並行使終審權', '負責與香港特區相關的外交事務和防務', '與其他地區締結互免簽證協議'], answer: 2, exp: '根據《基本法》第13及14條，外交事務和防務涉及國家主權，由中央人民政府直接負責。' },
+      { theme: 'T1', lesson: 'T1-L2', type: 'tf', q: '中國共產黨是國家唯一的執政黨，而其他八個民主黨派則是「參政黨」，在中共領導下參政議政。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。中國實行中國共產黨領導的多黨合作和政治協商制度，八個民主黨派並非西方概念的反對黨或執政黨。' },
+      { theme: 'T1', lesson: 'T1-L2', type: 'mcq', q: '以下哪項關於中華人民共和國國家象徵的描述是錯誤的？', options: ['國歌《義勇軍進行曲》由田漢作詞、聶耳作曲', '國徽中間是五星照耀下的天安門，周圍是穀穗和齒輪', '在升旗禮上，國旗和香港特區區旗須升至同等的高度', '國徽嚴禁展示或使用於商標、商業廣告及私人慶弔活動'], answer: 2, exp: '國旗是國家主權的象徵，在升旗禮上國旗必須升至最高，高於區旗。' },
+      { theme: 'T1', lesson: 'T1-L2', type: 'tf', q: '中國於 2020 年底打贏「脫貧攻堅戰」，按「一收入、兩不愁三保障」標準消除了絕對貧窮。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。2020年底實現近九千萬農村貧困人口全部脫貧，消除絕對貧窮與區域性整體貧困。' },
+      { theme: 'T1', lesson: 'T1-L3', type: 'mcq', q: '以下哪一個屬於香港「文化創新」而非純粹「文化傳承」的例子？', options: ['於清明節前往祖先墳前祭祖', '於農曆年十二月二十八日用碌柚葉洗澡', '香港管弦樂團以西方交響樂演奏《梁山伯與祝英台小提琴協奏曲》', '於元宵節在公園賞花燈及猜燈謎'], answer: 2, exp: '以西方交響樂演繹中國傳統民間傳說《梁祝》，體現在保留傳統精神內涵基礎上融入西方藝術元素的「文化創新」。' },
+      { theme: 'T1', lesson: 'T1-L3', type: 'tf', q: '香港社會文化以英國文化為底蘊，並融合中華及世界各地文化。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 1, exp: '錯誤。香港文化是以「中華文化為主體」，同時兼收並蓄西方及世界各地文化的多元文化。' },
+
+      // 主題二題庫
+      { theme: 'T2', lesson: 'T2-L1', type: 'tf', q: '改革開放初期，中央政府於 1980 年設立深圳、珠海、汕頭和廈門四個經濟特區作為對外開放試點。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。四個經濟特區以土地和稅務優惠吸引外資、技術與管理經驗，體現「先行先試」策略。' },
+      { theme: 'T2', lesson: 'T2-L1', type: 'mcq', q: '以下哪一項屬於評估國家綜合國力時的「軟實力」指標？', options: ['國內生產總值（GDP）與外匯儲備總額', '高速鐵路網總里程與 5G 基站數量', '政府管治效能、國民凝聚力及文化國際影響力', '人民解放軍現役人數與國防科技裝備'], answer: 2, exp: '政治管治力、外交實力及文化影響力屬於難以客觀量化的無形「軟實力」；經濟、基建、科技及軍事實力則屬「硬實力」。' },
+      { theme: 'T2', lesson: 'T2-L1', type: 'tf', q: '「造血式」扶貧是指政府直接向貧困戶派發現金救濟，以最快速度解決其溫飽問題。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 1, exp: '錯誤。直接派發現金救濟稱為「輸血式」扶貧；「造血式」扶貧是指透過產業發展、電商帶貨與技能培訓培養自我脫貧能力。' },
+      { theme: 'T2', lesson: 'T2-L2', type: 'mcq', q: '國家在《十四五規劃綱要》中提出「國內國際雙循環」新發展格局的主要背景是什麼？', options: ['中國決定完全停止商品出口，轉向閉關自守', '貨物進出口佔 GDP 比重持續下降，加上國際保護主義抬頭，須以擴大內需為主導並與高水平開放互相促進', '中國已實現 2060 年碳中和目標，無需再發展外貿', '國內居民消費能力大幅萎縮，只能依賴外國市場'], answer: 1, exp: '中國貨物進出口總額佔GDP比重由2006年64.2%跌至2020年31.7%，加上美國保護主義抬頭，故轉向以擴大內需（「國內大循環」）為主體。' },
+      { theme: 'T2', lesson: 'T2-L2', type: 'tf', q: '中國承諾於 2030 年前實現「碳中和」，並爭取於 2060 年前達成「碳達峰」。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 1, exp: '錯誤。時間表應為「2030 年前碳達峰，2060 年前碳中和」。' },
+      { theme: 'T2-L2', type: 'mcq', q: '在《十四五規劃綱要》賦予香港的「八大中心」定位中，以下哪一項屬於中央支持香港發展的「四個新興中心」？', options: ['國際金融中心', '亞太區國際法律及解決爭議服務中心', '國際創新科技中心', '國際航運中心'], answer: 2, exp: '四個新興中心為：國際創新科技中心、國際航空樞紐、中外文化藝術交流中心、區域知識產權貿易中心。' },
+      { theme: 'T2-L3', type: 'mcq', q: '中資企業承建尼日利亞首個深水港「萊基港」時採用 BOT 模式，這體現了「一帶一路」倡議中的哪項原則？', options: ['僅由中國單方面承擔風險與虧損', '「共商、共建、共享」中的互利共贏與共享原則', '附帶政治條件的無償軍事援助', '完全放棄商業回報的慈善捐贈'], answer: 1, exp: '中企建成萊基港後獲得45年經營權賺取合理回報，同時為當地創造就業並促進中西非貿易，45年後移交當地，體現互利共贏的「共享」原則。' },
+      { theme: 'T2', lesson: 'T2-L3', type: 'tf', q: '根據《區域全面經濟夥伴關係協定》（RCEP）的原產地累積規則，成員國產品只要有 40% 以上原料來自本國或其他成員國，出口至其他成員國即可享關稅優惠。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。這項規則大大強化了亞太區域供應鏈合作，並促成中日首次建立直接自貿關係。' },
+
+      // 主題三題庫
+      { theme: 'T3', lesson: 'T3-L1', type: 'tf', q: '世界貿易組織（WTO）、國際貨幣基金組織（IMF）和世界經濟論壇被公認為管理世界經濟、貿易與金融的「三大支柱」。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 1, exp: '錯誤。「三大支柱」是指世界貿易組織（WTO）、國際貨幣基金組織（IMF）和「世界銀行集團」（並非世界經濟論壇）。' },
+      { theme: 'T3', lesson: 'T3-L1', type: 'mcq', q: '在跨國企業「代工生產」（OEM）的國際分工模式下，為什麼部分學者認為這會擴大已發展國家與發展中國家的貧富差距？', options: ['發展中國家壟斷了所有高端晶片與品牌專利', '已發展國家跨國企業保留高增值研發與品牌推廣並賺取絕大部分利潤，而發展中國家代工廠與工人所得回報微薄', '跨國企業向發展中國家工人支付過高薪酬', '已發展國家完全放棄了第三產業發展'], answer: 1, exp: '例如一件零售價$100的恤衫中，品牌公司及零售商利潤可佔$75，而生產工人及工廠營運成本僅佔約$5，反映價值鏈分配不均。' },
+      { theme: 'T3', lesson: 'T3-L1', type: 'tf', q: '「新經濟」是知識型與創新經濟，其首要生產要素是「人力資源」，核心驅動力來自「創新」。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。新經濟高度依賴高素質人才以及 5G、大數據中心、物聯網等新基建。' },
+      { theme: 'T3', lesson: 'T3-L2', type: 'mcq', q: '基層人士和弱勢社群因缺乏應用資訊科技的技能與設備，難以求職及獲取網上公共服務，這種現象稱為什麼？', options: ['同溫層效應 (Echo Chamber)', '數碼鴻溝 (Digital Divide)', '網絡足印 (Digital Footprint)', '雲端停機 (Cloud Downtime)'], answer: 1, exp: '「數碼鴻溝」指不同社會階層在接觸和使用資訊科技上的差距，令弱勢社群難以融入數碼社會。' },
+      { theme: 'T3', lesson: 'T3-L2', type: 'tf', q: '根據香港《2022年版權（修訂）條例》，網民為「戲仿、諷刺、評論時事或引用」目的而使用版權作品，可獲「公平處理豁免」。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。修訂條例在增訂「傳播權利」的同時，亦擴大了配合數碼環境及言論表達的公平處理豁免。' },
+      { theme: 'T3', lesson: 'T3-L3', type: 'mcq', q: '下列哪一項最準確描述可持續發展價值原則中的「代際公平」？', options: ['當代不同種族與國籍的人士均享有同等基本權利', '各國開發本國資源時不可損害鄰近國家的生態環境', '當代人應節約使用資源和保護環境，維護子孫後代滿足其需求的權利', '企業必須向所有消費者免費提供環保產品'], answer: 2, exp: '「代際公平」強調當代人與子孫後代之間的資源與環境公平；當代人之間的公平則稱為「代內公平」。' },
+      { theme: 'T3', lesson: 'T3-L3', type: 'tf', q: '在廢物管理架構的五個優先層級中，「循環再造」比「避免生產（源頭減廢）」更為優先。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 1, exp: '錯誤。正確優先次序由高至低為：避免生產（源頭減廢）> 重用 > 回收 > 循環再造 > 棄置。' },
+      { theme: 'T3', lesson: 'T3-L4', type: 'mcq', q: '在公共衞生指標中，「嬰兒夭折率」是指某年每千名活產嬰兒於哪個年齡前死亡的人數？', options: ['一個月前', '一歲前', '三歲前', '五歲前'], answer: 1, exp: '「嬰兒夭折率」定義為每千名活產嬰兒於「一歲前」死亡的人數，能高度敏感地反映當地基層醫療水平與母嬰營養狀況。' },
+      { theme: 'T3', lesson: 'T3-L4', type: 'tf', q: '中國藥學家屠呦呦於 1972 年成功提取「青蒿素」，克服了傳統抗瘧藥「氯喹」產生抗藥性的局限，並獲西非貝寧民眾譽為「來自遙遠東方的神藥」。', options: ['正確 (✓)', '錯誤 (✗)'], answer: 0, exp: '正確。青蒿素價格低廉且大幅降低瘧疾死亡率，屠呦呦亦因此於 2015 年獲頒諾貝爾生理學或醫學獎。' }
+    ];
+
+    // ==================== 狀態管理 ====================
+    let currentTab = 'flashcards';
+    let fcThemeFilter = 'all';
+    let fcLessonFilter = 'all';
+    let filteredCards = [...TERMS_DATA];
+    let fcIndex = 0;
+    let isCardFlipped = false;
+    let cardStatusMap = JSON.parse(localStorage.getItem('sbc_csd_card_status') || '{}');
+
+    let trapChallengeMode = false;
+
+    // 測驗狀態
+    let quizQuestions = [];
+    let quizCurrentIdx = 0;
+    let quizScore = 0;
+    let quizWrongList = [];
+    let quizAnsweredCurrent = false;
+    let quizTimerInterval = null;
+    let quizSecondsRemaining = 300;
+    let quizStartTime = 0;
+
+    // ==================== 初始化 ====================
+    function initApp() {
+      populateLessonSelects();
+      updateHeaderMastery();
+      applyFlashcardFilter();
+      renderTraps();
+      renderGlossary();
+
+      // 鍵盤快捷鍵支援（抽認卡空白鍵翻面、左右方向鍵切換）
+      document.addEventListener('keydown', (e) => {
+        if (currentTab !== 'flashcards') return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (e.code === 'ArrowRight') {
+          nextFlashcard();
+        } else if (e.code === 'ArrowLeft') {
+          prevFlashcard();
+        }
+      });
+    }
+
+    function populateLessonSelects() {
+      const selects = ['fc-lesson-select', 'trap-lesson-select', 'glossary-lesson-select'];
+      selects.forEach((id) => {
+        const el = document.getElementById(id);
+        LESSONS.forEach((l) => {
+          const opt = document.createElement('option');
+          opt.value = l.id;
+          opt.textContent = l.label;
+          el.appendChild(opt);
+        });
+      });
+    }
+
+    function getLessonObj(lessonId) {
+      return LESSONS.find((l) => l.id === lessonId) || { label: lessonId, themeName: '' };
+    }
+
+    function updateHeaderMastery() {
+      const total = TERMS_DATA.length;
+      const masteredCount = Object.values(cardStatusMap).filter((v) => v === 'mastered').length;
+      const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+      document.getElementById('header-mastered-count').textContent = `${masteredCount} / ${total}`;
+      document.getElementById('header-mastered-bar').style.width = `${pct}%`;
+    }
+
+    // ==================== 分頁切換 ====================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['flashcards', 'traps', 'quiz', 'glossary'].forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.add('border-amber-500', 'text-amber-500', 'font-bold');
+          btn.classList.remove('border-transparent', 'text-slate-300', 'font-medium');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('border-amber-500', 'text-amber-500', 'font-bold');
+          btn.classList.add('border-transparent', 'text-slate-300', 'font-medium');
+        }
+      });
+    }
+
+    // ==================== 模式 1：互動抽認卡邏輯 ====================
+    function setFlashcardTheme(theme) {
+      fcThemeFilter = theme;
+      fcLessonFilter = 'all';
+      document.getElementById('fc-lesson-select').value = 'all';
+
+      document.querySelectorAll('.fc-theme-btn').forEach((btn) => {
+        if (btn.dataset.theme === theme) {
+          btn.className = 'fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white transition';
+        } else {
+          btn.className = 'fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      applyFlashcardFilter();
+    }
+
+    function setFlashcardLesson(lessonId) {
+      fcLessonFilter = lessonId;
+      if (lessonId !== 'all') {
+        const theme = lessonId.split('-')[0];
+        fcThemeFilter = theme;
+        document.querySelectorAll('.fc-theme-btn').forEach((btn) => {
+          if (btn.dataset.theme === theme) {
+            btn.className = 'fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white transition';
+          } else {
+            btn.className = 'fc-theme-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          }
+        });
+      }
+      applyFlashcardFilter();
+    }
+
+    function applyFlashcardFilter() {
+      const onlyReview = document.getElementById('fc-only-review').checked;
+      filteredCards = TERMS_DATA.filter((item) => {
+        const itemTheme = item.lesson.split('-')[0];
+        const matchTheme = fcThemeFilter === 'all' || itemTheme === fcThemeFilter;
+        const matchLesson = fcLessonFilter === 'all' || item.lesson === fcLessonFilter;
+        const matchReview = !onlyReview || cardStatusMap[item.id] !== 'mastered';
+        return matchTheme && matchLesson && matchReview;
+      });
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const wrapper = document.getElementById('fc-card-wrapper');
+      const emptyState = document.getElementById('fc-empty-state');
+
+      if (filteredCards.length === 0) {
+        wrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        document.getElementById('fc-progress-text').textContent = '第 0 / 0 張';
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      // 確保翻回正面
+      isCardFlipped = false;
+      document.getElementById('fc-card-inner').classList.remove('rotate-y-180');
+
+      const card = filteredCards[fcIndex];
+      const lessonInfo = getLessonObj(card.lesson);
+
+      document.getElementById('fc-progress-text').textContent = `第 ${fcIndex + 1} / ${filteredCards.length} 張`;
+      document.getElementById('fc-front-badge').textContent = lessonInfo.label;
+      document.getElementById('fc-front-term').textContent = card.term;
+
+      document.getElementById('fc-back-term').textContent = card.term;
+      document.getElementById('fc-back-badge').textContent = lessonInfo.label;
+      document.getElementById('fc-back-def').innerHTML = card.def
+        .split('\n')
+        .map((line) => `<p>${line}</p>`)
+        .join('');
+
+      const status = cardStatusMap[card.id];
+      const pill = document.getElementById('fc-status-pill');
+      if (status === 'mastered') {
+        pill.textContent = '✓ 已掌握';
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else if (status === 'review') {
+        pill.textContent = '↻ 需重溫';
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        pill.textContent = '尚未標記';
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500';
+      }
+    }
+
+    function flipFlashcard() {
+      isCardFlipped = !isCardFlipped;
+      const inner = document.getElementById('fc-card-inner');
+      if (isCardFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function nextFlashcard() {
+      if (filteredCards.length === 0) return;
+      fcIndex = (fcIndex + 1) % filteredCards.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (filteredCards.length === 0) return;
+      fcIndex = (fcIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+      }
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function markFlashcardStatus(status) {
+      if (filteredCards.length === 0) return;
+      const card = filteredCards[fcIndex];
+      cardStatusMap[card.id] = status;
+      localStorage.setItem('sbc_csd_card_status', JSON.stringify(cardStatusMap));
+      updateHeaderMastery();
+
+      const onlyReview = document.getElementById('fc-only-review').checked;
+      if (onlyReview && status === 'mastered') {
+        applyFlashcardFilter();
+      } else {
+        nextFlashcard();
+      }
+    }
+
+    function resetMasteredProgress() {
+      cardStatusMap = {};
+      localStorage.removeItem('sbc_csd_card_status');
+      updateHeaderMastery();
+      applyFlashcardFilter();
+    }
+
+    // ==================== 模式 2：考試陷阱辨析邏輯 ====================
+    function toggleTrapChallenge() {
+      trapChallengeMode = !trapChallengeMode;
+      const btn = document.getElementById('trap-challenge-btn');
+      if (trapChallengeMode) {
+        btn.textContent = '👁️ 關閉自我挑戰（顯示全部答案）';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 text-white shadow-sm transition';
+      } else {
+        btn.textContent = '🙈 開啟自我挑戰（遮蓋正確用語）';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-amber-600 text-amber-700 bg-amber-50 hover:bg-amber-100 transition';
+      }
+      renderTraps();
+    }
+
+    function renderTraps() {
+      const lessonVal = document.getElementById('trap-lesson-select').value;
+      const container = document.getElementById('traps-container');
+      const list = TRAPS_DATA.filter((t) => lessonVal === 'all' || t.lesson === lessonVal);
+
+      container.innerHTML = list
+        .map((item, idx) => {
+          const lessonInfo = getLessonObj(item.lesson);
+          const hiddenClass = trapChallengeMode ? 'hidden' : '';
+          const revealBtn = trapChallengeMode
+            ? `<button onclick="revealSingleTrap(${idx})" id="trap-btn-${idx}" class="w-full py-2 rounded-lg bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 transition">點擊揭曉正確規範用語 ✓</button>`
+            : '';
+
+          return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-navy-100 text-navy-900">${lessonInfo.label}</span>
+                  <span class="text-xs font-bold text-red-600">高頻失分陷阱</span>
+                </div>
+                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-900">
+                  <span class="font-black mr-1">✗ 常見錯誤寫法：</span>${item.wrong}
+                </div>
+              </div>
+
+              ${revealBtn}
+
+              <div id="trap-ans-${idx}" class="${hiddenClass} space-y-2.5">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950">
+                  <span class="font-black text-emerald-700 mr-1">✓ 正確規範用語：</span><span class="font-bold">${item.right}</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                  <strong class="text-navy-900">原因解析：</strong>${item.reason}
+                </p>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function revealSingleTrap(idx) {
+      const ansEl = document.getElementById(`trap-ans-${idx}`);
+      const btnEl = document.getElementById(`trap-btn-${idx}`);
+      if (ansEl) ansEl.classList.remove('hidden');
+      if (btnEl) btnEl.classList.add('hidden');
+    }
+
+    // ==================== 模式 3：限時互動小測驗邏輯 ====================
+    function startQuiz() {
+      const scope = document.getElementById('quiz-scope').value;
+      const timerMode = document.getElementById('quiz-timer-mode').value;
+
+      let pool = QUIZ_BANK.filter((q) => scope === 'all' || q.theme === scope);
+      // 隨機洗牌並抽取最多 10 題
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      quizQuestions = pool.slice(0, 10);
+      quizCurrentIdx = 0;
+      quizScore = 0;
+      quizWrongList = [];
+      quizStartTime = Date.now();
+
+      document.getElementById('quiz-setup-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.add('hidden');
+      document.getElementById('quiz-active-panel').classList.remove('hidden');
+
+      clearInterval(quizTimerInterval);
+      const timerEl = document.getElementById('quiz-timer-display');
+      if (timerMode === 'on') {
+        quizSecondsRemaining = 300;
+        timerEl.classList.remove('hidden');
+        updateTimerText();
+        quizTimerInterval = setInterval(() => {
+          quizSecondsRemaining--;
+          updateTimerText();
+          if (quizSecondsRemaining <= 0) {
+            clearInterval(quizTimerInterval);
+            finishQuiz();
+          }
+        }, 1000);
+      } else {
+        timerEl.classList.add('hidden');
+      }
+
+      renderQuizQuestion();
+    }
+
+    function updateTimerText() {
+      const mins = String(Math.floor(quizSecondsRemaining / 60)).padStart(2, '0');
+      const secs = String(quizSecondsRemaining % 60).padStart(2, '0');
+      const timerEl = document.getElementById('quiz-timer-display');
+      timerEl.textContent = `${mins}:${secs}`;
+      if (quizSecondsRemaining <= 60) {
+        timerEl.className = 'text-sm font-mono font-bold px-3 py-1 rounded-lg bg-red-100 text-red-700 animate-pulse';
+      } else {
+        timerEl.className = 'text-sm font-mono font-bold px-3 py-1 rounded-lg bg-amber-100 text-amber-900';
+      }
+    }
+
+    function renderQuizQuestion() {
+      quizAnsweredCurrent = false;
+      const q = quizQuestions[quizCurrentIdx];
+      const lessonInfo = getLessonObj(q.lesson);
+
+      document.getElementById('quiz-q-counter').textContent = `第 ${quizCurrentIdx + 1} / ${quizQuestions.length} 題`;
+      document.getElementById('quiz-q-tag').textContent = lessonInfo.label;
+      document.getElementById('quiz-live-score').textContent = quizScore;
+      document.getElementById('quiz-type-badge').textContent = q.type === 'tf' ? '概念辨正題（判斷對錯）' : '多項選擇題（MCQ）';
+      document.getElementById('quiz-question-text').textContent = q.q;
+
+      document.getElementById('quiz-feedback-box').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optContainer = document.getElementById('quiz-options-container');
+      optContainer.innerHTML = q.options
+        .map(
+          (optText, i) => `
+          <button onclick="selectQuizOption(${i})" id="quiz-opt-${i}" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-navy-800 hover:bg-navy-50 text-sm sm:text-base font-medium text-slate-800 transition flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-slate-100 text-navy-900 font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+            <span>${optText}</span>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function selectQuizOption(selectedIndex) {
+      if (quizAnsweredCurrent) return;
+      quizAnsweredCurrent = true;
+
+      const q = quizQuestions[quizCurrentIdx];
+      const isCorrect = selectedIndex === q.answer;
+
+      if (isCorrect) {
+        quizScore++;
+        document.getElementById('quiz-live-score').textContent = quizScore;
+      } else {
+        quizWrongList.push({
+          question: q.q,
+          userAns: q.options[selectedIndex],
+          correctAns: q.options[q.answer],
+          exp: q.exp,
+          lessonLabel: getLessonObj(q.lesson).label,
+        });
+      }
+
+      // 標示按鈕顏色
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`quiz-opt-${i}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:border-navy-800', 'hover:bg-navy-50');
+        if (i === q.answer) {
+          btn.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-950', 'font-bold');
+        } else if (i === selectedIndex && !isCorrect) {
+          btn.classList.add('border-red-500', 'bg-red-50', 'text-red-900');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      const fbBox = document.getElementById('quiz-feedback-box');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbExp = document.getElementById('quiz-feedback-explanation');
+
+      fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-red-50', 'border-red-300');
+      if (isCorrect) {
+        fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+        fbTitle.textContent = '✓ 回答正確！';
+        fbTitle.className = 'font-black text-base mb-1 text-emerald-800';
+      } else {
+        fbBox.classList.add('bg-red-50', 'border-red-300');
+        fbTitle.textContent = `✗ 回答錯誤（正確答案：${q.options[q.answer]}）`;
+        fbTitle.className = 'font-black text-base mb-1 text-red-800';
+      }
+      fbExp.textContent = `規範概念解析：${q.exp}`;
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = quizCurrentIdx + 1 < quizQuestions.length ? '下一題 →' : '查看測驗成績報告 →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (quizCurrentIdx + 1 < quizQuestions.length) {
+        quizCurrentIdx++;
+        renderQuizQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      clearInterval(quizTimerInterval);
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.remove('hidden');
+
+      const elapsedSecs = Math.max(1, Math.round((Date.now() - quizStartTime) / 1000));
+      const m = String(Math.floor(elapsedSecs / 60)).padStart(2, '0');
+      const s = String(elapsedSecs % 60).padStart(2, '0');
+
+      document.getElementById('result-score').textContent = quizScore;
+      document.getElementById('result-time-summary').textContent = `作答用時：${m} 分 ${s} 秒`;
+
+      const gradeEl = document.getElementById('result-grade-title');
+      if (quizScore >= 8) {
+        gradeEl.textContent = '🏆 達標（Attained）— 概念非常穩固！';
+        gradeEl.className = 'text-2xl sm:text-3xl font-black text-emerald-700 mt-3';
+      } else if (quizScore >= 6) {
+        gradeEl.textContent = '👍 達標（Attained）— 表現良好，繼續加油！';
+        gradeEl.className = 'text-2xl sm:text-3xl font-black text-navy-900 mt-3';
+      } else {
+        gradeEl.textContent = '📚 尚須努力 — 建議先重溫錯題及抽認卡！';
+        gradeEl.className = 'text-2xl sm:text-3xl font-black text-amber-700 mt-3';
+      }
+
+      const wrongSection = document.getElementById('quiz-wrong-review-section');
+      const wrongListEl = document.getElementById('quiz-wrong-list');
+      if (quizWrongList.length === 0) {
+        wrongSection.classList.add('hidden');
+      } else {
+        wrongSection.classList.remove('hidden');
+        wrongListEl.innerHTML = quizWrongList
+          .map(
+            (w, idx) => `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-sm">
+              <div class="text-xs font-bold text-navy-800">${w.lessonLabel}</div>
+              <p class="font-bold text-slate-900">${idx + 1}. ${w.question}</p>
+              <p class="text-xs text-red-700">你的選擇：${w.userAns} ｜ <span class="text-emerald-700 font-bold">正確答案：${w.correctAns}</span></p>
+              <p class="text-xs text-slate-600 pt-1 border-t border-slate-200/70"><strong>題解：</strong>${w.exp}</p>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    function resetQuizToSetup() {
+      clearInterval(quizTimerInterval);
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.add('hidden');
+      document.getElementById('quiz-setup-panel').classList.remove('hidden');
+    }
+
+    // ==================== 模式 4：隨身詞彙速查庫邏輯 ====================
+    function renderGlossary() {
+      const keyword = document.getElementById('glossary-search').value.trim().toLowerCase();
+      const lessonVal = document.getElementById('glossary-lesson-select').value;
+
+      const results = TERMS_DATA.filter((item) => {
+        const matchLesson = lessonVal === 'all' || item.lesson === lessonVal;
+        const matchKw =
+          !keyword ||
+          item.term.toLowerCase().includes(keyword) ||
+          item.def.toLowerCase().includes(keyword);
+        return matchLesson && matchKw;
+      });
+
+      document.getElementById('glossary-count-text').textContent = `共顯示 ${results.length} 項專有詞彙`;
+
+      const listEl = document.getElementById('glossary-list');
+      if (results.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
+            找不到與「<strong class="text-navy-900">${keyword}</strong>」相符的專有詞彙，請嘗試其他關鍵字。
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = results
+        .map((item) => {
+          const lessonInfo = getLessonObj(item.lesson);
+          const formattedDef = item.def
+            .split('\n')
+            .map((line) => `<p>${line}</p>`)
+            .join('');
+          return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 hover:border-navy-700/40 p-5 transition">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-2.5">
+                <h3 class="text-base sm:text-lg font-black text-navy-900">${item.term}</h3>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-navy-100 text-navy-900 self-start sm:self-center">${lessonInfo.label}</span>
+              </div>
+              <div class="text-sm text-slate-700 leading-relaxed space-y-1.5">
+                ${formattedDef}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
